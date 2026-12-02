@@ -1,4 +1,5 @@
 from odoo import models, fields
+from odoo.addons.crm.populate.crm_lead import CrmLead
 
 class Contact(models.Model):
     _inherit = 'res.partner'
@@ -13,3 +14,8 @@ class Contact(models.Model):
     phone = fields.Char(required=True)
 
     
+    def toggle_active(self):
+        res = super(Contact, self).toggle_active()
+        for rec in self:
+            rec.write({'comment':'restored'})
+            return res
