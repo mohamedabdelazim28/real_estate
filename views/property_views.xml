@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Property List View (Tree) -->
+    <record id="view_property_tree" model="ir.ui.view">
+        <field name="name">real_estate.property.tree</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <tree string="Properties">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="price"/>
+                <field name="bedrooms"/>
+                <field name="available"/>
+                <field name="square_feet"/>
+                <field name="agent_id"/>
+                <field name="property_type"/>
+            </tree>
+        </field>
+    </record>
+
+        <!-- Property Form View -->
+    <record id="view_property_form" model="ir.ui.view">
+        <field name="name">real_estate.property.form</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>
+                    <group string="Property Details">
+                        <group>
+                            <field name="available"/>
+                        </group>
+                         <group>
+                            <field name="agent_id"/>
+                        </group>
+                        <group> 
+                            <field name="price"/>
+                        </group>
+                    </group>
+
+                    <group string="Additional Information">
+                        <group>
+                            <field name="bedrooms"/>
+                        </group>
+                        <group>
+                            <field name="square_feet"/>
+                        </group>
+                        <group>
+                            <field name="property_type"/>
+                        </group>
+                        
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+   <!-- Property Search View -->
+    <record id="view_property_search" model="ir.ui.view">
+        <field name="name">real_estate.property.search</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name"/>
+                <field name="bedrooms"/>
+                <field name="agent_id"/>
+                <field name="property_type"/>
+               <separator/>
+                <filter name="available" string="available" domain="[('available', '=', True)]"/>
+                <filter name="not_available" string="Not Available" domain="[('available', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_agent" string="Agent" domain="[]" context="{ 'group_by': 'agent_id' }"/>
+                    <filter name="group_by_property_type" string="Property Type" domain="[]" context="{ 'group_by': 'property_type' }"/>
+                    <filter name="group_by_bedrooms" string="Bedrooms" domain="[]" context="{ 'group_by': 'bedrooms' }"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--property kanban view-->
+    <record id="view_property_kanban" model="ir.ui.view">
+        <field name="name">real_estate.property.kanban</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="price"/>
+                <field name="available"/>
+                <field name="property_type"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_padding">
+                            <div class="row">
+                                <div class="col-12">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    Price: <field name="price"/>
+                                </div>
+                                <div class="col-6">
+                                    Available: <field name="available"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    Property Type: <field name="property_type"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Property Action (Links views together) -->
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+        </field>
+    </record>
+</odoo>

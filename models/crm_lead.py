@@ -18,4 +18,5 @@ class CrmLead(models.Model):
         res = super(CrmLead, self).toggle_active()
         for rec in self:
             rec.write({'description':'restored'})
+            print("name:", rec.name)
             return res

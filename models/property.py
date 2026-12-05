@@ -16,4 +16,9 @@ class Property(models.Model):
         ('house', 'House'),
         ('condo', 'Condo'),
         ('townhouse', 'Townhouse'),
+        ('villa', 'Villa'),
+        ('commercial', 'Commercial'),
+        ('land', 'Land'),
+        ('office', 'Office'),
+        ('warehouse', 'Warehouse')
     ], string='Property Type', required=True)

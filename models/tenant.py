@@ -11,6 +11,8 @@ class Tenant(models.Model):
     phone = fields.Char(string='Phone Number')
     mobile = fields.Char(string='Mobile Number')
     city = fields.Char(string='City')
+    country = fields.Char(string='Country')
+    gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string='Gender')
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
     date_of_birth = fields.Date(string='Date of Birth')
     notes = fields.Text(string='Notes')
