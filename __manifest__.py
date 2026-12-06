@@ -25,8 +25,10 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'views/views.xml',
         'views/templates.xml',
+        'views/crm_lead_views.xml',
         'views/property_views.xml',
         'views/tenant_views.xml',
+        'views/lease_views.xml',
         'views/menu.xml',
         
     ],

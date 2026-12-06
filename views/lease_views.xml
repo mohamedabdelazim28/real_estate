@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- lease List View (Tree) -->
+    <record id="view_lease_tree" model="ir.ui.view">
+        <field name="name">real_estate.lease.tree</field>
+        <field name="model">real_estate.lease</field>
+        <field name="arch" type="xml">
+            <tree string="Leases">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="monthly_rent"/>
+                <field name="security_deposit"/>
+                <field name="available"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+            </tree>
+        </field>
+    </record>
+
+        <!-- lease Form View -->
+    <record id="view_lease_form" model="ir.ui.view">
+        <field name="name">real_estate.lease.form</field>
+        <field name="model">real_estate.lease</field>
+        <field name="arch" type="xml">
+            <form string="Lease">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Lease Name"/>
+                        </h1>
+                    </div>
+                    <group string="Lease Details">
+                        <group>
+                            <field name="name"/>
+                        </group>
+                         <group>
+                            <field name="start_date"/>
+                        </group>
+                        <group> 
+                            <field name="end_date"/>
+                        </group>
+
+                    </group>
+
+                    <group string="Additional Information">
+                        <group>
+                            <field name="property_id"/>
+                        </group>
+                        <group>
+                            <field name="tenant_id"/>
+                        </group>
+                        <group>
+                            <field name="monthly_rent"/>
+                        </group>
+                        <group>
+                            <field name="security_deposit"/>
+                        </group>
+                        
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+   <!-- Lease Search View -->
+    <record id="view_lease_search" model="ir.ui.view">
+        <field name="name">real_estate.lease.search</field>
+        <field name="model">real_estate.lease</field>
+        <field name="arch" type="xml">
+            <search string="Search leases">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="end_date"/>
+               <separator/>
+                <filter name="available" string="available" domain="[('available', '=', True)]"/>
+                <filter name="not_available" string="Not Available" domain="[('available', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_tenant_id" string="Tenant" domain="[]" context="{ 'group_by': 'tenant_id' }"/>
+                    <filter name="group_by_property_id" string="Property Type" domain="[]" context="{ 'group_by': 'property_id' }"/>
+                    <filter name="group_by_monthly_rent" string="Monthly Rent" domain="[]" context="{ 'group_by': 'monthly_rent' }"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--lease kanban view-->
+    <record id="view_lease_kanban" model="ir.ui.view">
+        <field name="name">real_estate.lease.kanban</field>
+        <field name="model">real_estate.lease</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="monthly_rent"/>
+                <field name="available"/>
+                <field name="property_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_padding">
+                            <div class="row">
+                                <div class="col-12">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    Monthly Rent: <field name="monthly_rent"/>
+                                </div>
+                                <div class="col-6">
+                                    Available: <field name="available"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    Property_id: <field name="property_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- lease Action (Links views together) -->
+    <record id="action_lease" model="ir.actions.act_window">
+        <field name="name">Leases</field>
+        <field name="res_model">real_estate.lease</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first lease
+            </p>
+        </field>
+    </record>
+</odoo>
