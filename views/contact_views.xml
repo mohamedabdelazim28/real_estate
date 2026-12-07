@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form inherit -->
+    <record id="contact_view_form_inherit" model="ir.ui.view">
+        <field name="name">contact.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="before">
+                <field name="is_tenant"/>
+                <field name="partner_type"/>
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='email']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">TAX</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search inherit -->
+    <record id="view_contact_search_inherit" model="ir.ui.view">
+        <field name="name">contact.search.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <filter name="is_tenant" string="Is Tenant"
+                        domain="[('is_tenant', '=', True)]"/>
+                <group>
+                    <filter name="group_by_partner_type" string="Partner Type"
+                            domain="[]" context="{'group_by': 'partner_type'}"/>
+                </group>
+            </xpath>       
+
+        </field>
+    </record>
+</odoo>

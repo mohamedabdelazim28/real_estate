@@ -4,6 +4,14 @@ class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
     _order = 'name asc'
+
+    def get_tenant_name(self):
+        """Get tenant name"""
+        for record in self:
+            if record.active:
+                record.write({"notes": f"{record.name} is an active tenant."})
+            else:
+                record.write({"notes": record.name })
     
     # === CORE FIELDS ===
     name = fields.Char(string='Tenant Name', required=True, index=True)
@@ -17,4 +25,16 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
+    property_type = fields.Selection([
+            ('apartment', 'Apartment'),
+            ('house', 'House'),
+            ('condo', 'Condo'),
+            ('townhouse', 'Townhouse'),
+            ('villa', 'Villa'),
+            ('commercial', 'Commercial'),
+            ('land', 'Land'),
+            ('office', 'Office'),
+            ('warehouse', 'Warehouse')
+        ], string='Property Type', required=True) 
+
 

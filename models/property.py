@@ -2,13 +2,45 @@ from odoo import models, fields, api
 
 class Property(models.Model):
     _name = 'real_estate.property'
-    _description = 'Real Estate Property'
+    _description = 'Real Estate Property' 
+
+
+    def mark_as_available(self):
+            """Mark property as available"""
+            for record in self:
+                record.write({'available': True , 
+                            #   'description': record.name 
+                              'description': f"'{record.name} is now available "
+                              })
+    
+    
+    def mark_as_unavailable(self):
+            """Mark property as unavailable"""
+            for record in self:
+                record.write({'available': False, 
+                            #   'description': record.name
+                                'description': f"'{record.name} is now unavailable."
+                              })
+
+    def get_available_properties(self):
+        available_properties = self.search([('available', '=', True)])
+        print("available_properties:" , available_properties.mapped('name'))
+        for record in available_properties:
+            record.write({'description': available_properties.mapped('name')})
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.update({
+            'price': False,
+        })
+        return super().copy(default)        
+
 
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
     price = fields.Float(string='Monthly Rent', required=True)    
     bedrooms = fields.Integer(string='Bedrooms', required=True)
-    available = fields.Boolean(string='Available', default=True, index=True) 
+    available = fields.Boolean(string='Available', default=True, index=True , readonly=True) 
     square_feet = fields.Float(string='Square Feet', required=True)
     agent_id = fields.Many2one('res.users', string='Agent')
     property_type = fields.Selection([
@@ -21,4 +53,6 @@ class Property(models.Model):
         ('land', 'Land'),
         ('office', 'Office'),
         ('warehouse', 'Warehouse')
-    ], string='Property Type', required=True)
+    ], string='Property Type', required=True) 
+    
+   

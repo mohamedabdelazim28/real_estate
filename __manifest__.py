@@ -23,8 +23,10 @@ Long description of module's purpose
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'data/data.xml',
         'views/views.xml',
         'views/templates.xml',
+        'views/contact_views.xml',
         'views/crm_lead_views.xml',
         'views/property_views.xml',
         'views/tenant_views.xml',

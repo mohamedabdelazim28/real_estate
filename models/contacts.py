@@ -4,6 +4,8 @@ from odoo.addons.crm.populate.crm_lead import CrmLead
 class Contact(models.Model):
     _inherit = 'res.partner'
 
+    is_tenant = fields.Boolean(string='Is Tenant', default=False)
+
     partner_type = fields.Selection([
         ('owner', 'Owner'),
         ('tenant', 'Tenant'),
