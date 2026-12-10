@@ -1,10 +1,13 @@
 from odoo import models, fields, api
 from odoo.exceptions import UserError
+
+
 class Lease(models.Model):
     _name = 'real_estate.lease'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Property Lease Agreement'
-    
-    name = fields.Char(string='Lease Reference', required=True, readonly=True, default='New')
+
+    name = fields.Char(string='Lease Reference', required=True, copy=False , default='New')
     property_id = fields.Many2one(
         'real_estate.property',
         string='Property',
@@ -21,77 +24,101 @@ class Lease(models.Model):
         index=True,
         tracking=True
     )
-    start_date = fields.Date(string='Start Date')
-    end_date = fields.Date(string='End Date', required=True)
-    monthly_rent = fields.Float(string='Monthly Rent', required=True)
-    security_deposit = fields.Float(
-        string='Security Deposit',
-        compute='_compute_security_deposit',
-        store=True )
-    available = fields.Boolean(string='Available', default=True, index=True) 
-    description = fields.Text(string='Description')
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+
     state = fields.Selection([
         ('draft', 'Draft'),
         ('active', 'Active'),
         ('at_risk', 'At Risk'),
+        ('expired', 'Expired'),
+        ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
 
+
+   
+    start_date = fields.Date(string='Start Date', readonly=True)
+    end_date = fields.Date(string='End Date', required=True)
+    monthly_rent = fields.Float(string='Monthly Rent', required=True)
+    deposit_paid = fields.Float(string='Deposit Paid')
+    notes = fields.Text(string='Notes')
+    created_by = fields.Many2one(
+        'res.users',
+        string='Created By',
+        default=lambda self: self.env.user,
+        readonly=True,
+        copy=False
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        user = self.env.user
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease') or 'New'
+
+            property_record = self.env['real_estate.property'].browse(vals.get('property_id'))
+            tenant_record = self.env['real_estate.tenant'].browse(vals.get('tenant_id'))
+
+            vals['start_date'] = fields.Date.today()
+            vals['monthly_rent'] = property_record.price
+
+            if user.has_group('real_estate.group_lease_manager'):
+                vals['deposit_paid'] = property_record.price * 0.2
+            elif user.has_group('real_estate.group_lease'):
+                vals['deposit_paid'] = property_record.price * 0.1
+
+            vals['notes'] = f"{property_record.name} | {tenant_record.name}"
+        return super().create(vals_list)
+        
+        # if vals.get("monthly_rent",0) <= 0 :
+        #     raise UserWarning("Monthly Rent must be Greater than Zero")
+        # vals['deposit_paid'] = vals['monthly_rent'] * 0.1
+
+        return super().create(vals_list)
+
+    
     def mark_as_draft(self):
-        """Mark lease as draft"""
+        """Mark Lease as Draft"""
         for record in self:
-            record.write({'state': 'draft'})
-
+            record.state='draft'    
+    
     def mark_as_active(self):
-        """Mark lease as active"""
+        """Mark lease as available"""
         for record in self:
-            record.write({'state': 'active'})
-
-    def mark_as_at_risk(self):
-        """Mark lease as at risk"""
+            record.state='active'
+    
+    def mark_as_risk(self):
+        """Mark property as available"""
         for record in self:
-            record.write({'state': 'at_risk'})
+            record.state='at_risk'
 
-    # def mark_as_expired(self):
-    #     """Mark lease as expired"""
-    #     for record in self:
-    #         record.write({'state': 'expired'})
+    def mark_as_expired(self):
+        """Mark Lease as Expired"""
+        for record in self:
+            record.state='expired'
+
+    def mark_as_cancelled(self):
+        """Mark Lease as Cancelled"""
+        for record in self:
+            record.state='cancelled'
 
     def get_tenant_name(self):
-        """Return the name of the tenant"""
         for record in self:
-            if record.tenant_id:
-                 record.write({'description': record.tenant_id.name})
-            else:
-                record.write({'description': "No tenant assigned"})
+            record.write({'notes': record.tenant_id.name})
+
+    #################################################
+
+    def unlink(self):
+        for record in self:
+            if record.state == 'active':
+             raise UserWarning("You cannot delete an active lease!")
+
+        return super().unlink()
 
     def copy(self, default=None):
         default = dict(default or {})
         default.update({
             'state': 'draft',
-            'reservation_time': False,
+            'start_date': False,
         })
+
         return super().copy(default)
-
-
-    @api.model
-    def create(self, vals):
-        """Override create to generate lease reference"""
-        # if vals.get('name', 'New') == 'New':
-        vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease')
-        vals['start_date'] = fields.Date.today()
-        
-        property_id = self.env['real_estate.property'].browse(vals.get('property_id')) 
-        tenant_id = self.env['real_estate.tenant'].browse(vals.get('tenant_id'))
-        vals["monthly_rent"] = property_id.price
-        vals["description"] = (
-            f"property: {property_id.name}\n"
-            f"property price: {property_id.price}\n"
-            f"tenant: {tenant_id.name}\n"
-        )
-        return super(Lease, self).create(vals)
-
-    @api.depends('monthly_rent')
-    def _compute_security_deposit(self):
-      for record in self:
-        record.security_deposit = record.monthly_rent * 0.10

@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Main Menu (Top Level) -->
     <menuitem id="menu_real_estate_root"
               name="Real Estate"
               sequence="10"/>
 
-    <!-- Properties Menu -->
     <menuitem id="menu_property"
               name="Properties"
               parent="menu_real_estate_root"
@@ -13,17 +11,16 @@
               sequence="10"/>
 
 
-    <!-- Tenants Menu -->
     <menuitem id="menu_tenant"
               name="Tenants"
               parent="menu_real_estate_root"
               action="action_tenant"
-              sequence="20"/>
+              sequence="10"/>
 
-    <!-- Leases Menu -->
     <menuitem id="menu_lease"
-          name="Leases"
-          parent="menu_real_estate_root"
-          action="action_lease"
-          sequence="30"/>
+              name="Lease"
+              parent="menu_real_estate_root"
+              action="action_lease"
+              groups="group_lease"
+              sequence="10"/>
 </odoo>

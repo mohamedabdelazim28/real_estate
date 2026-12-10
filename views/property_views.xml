@@ -47,7 +47,7 @@
                             <field name="agent_id"/>
                         </group>
                         <group> 
-                            <field name="price"/>
+                            <field name="price" groups="real_estate.group_property_manager"/>
                         </group>
                     </group>
 

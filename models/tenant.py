@@ -1,30 +1,26 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError , AccessError
+
 
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name asc'
 
-    def get_tenant_name(self):
-        """Get tenant name"""
-        for record in self:
-            if record.active:
-                record.write({"notes": f"{record.name} is an active tenant."})
-            else:
-                record.write({"notes": record.name })
-    
     # === CORE FIELDS ===
-    name = fields.Char(string='Tenant Name', required=True, index=True)
-    email = fields.Char(string='Email', required=True, index=True)
+    name = fields.Char(string='Tenant Name', required=True, index=True, tracking=True)
+    email = fields.Char(string='Email', required=True, index=True, tracking=True)
     phone = fields.Char(string='Phone Number')
     mobile = fields.Char(string='Mobile Number')
     city = fields.Char(string='City')
     country = fields.Char(string='Country')
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string='Gender')
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
-    date_of_birth = fields.Date(string='Date of Birth')
+    date_of_birth = fields.Date(string='Date of Birth', tracking=True)
+    age = fields.Integer(string='Age', readonly=True)
     notes = fields.Text(string='Notes')
-    active = fields.Boolean(string='Active', default=True)
+    active = fields.Boolean(string='Active', default=True, tracking=True)
     property_type = fields.Selection([
             ('apartment', 'Apartment'),
             ('house', 'House'),
@@ -35,6 +31,50 @@ class Tenant(models.Model):
             ('land', 'Land'),
             ('office', 'Office'),
             ('warehouse', 'Warehouse')
-        ], string='Property Type', required=True) 
+        ], string='Property Type', required=True, tracking=True)
 
+    @api.onchange('date_of_birth')
+    def _onchange_date_of_birth(self):
+        if self.date_of_birth:
+            self.age = fields.Date.today().year - self.date_of_birth.year
+        else:
+            self.age = 0
 
+    @api.model
+    def create(self, vals):
+        if not vals.get('email') or not vals.get('email').strip():
+            raise ValidationError("Email cannot be empty.")
+        if vals.get('date_of_birth'):
+            dob = fields.Date.to_date(vals['date_of_birth'])
+            vals['age'] = fields.Date.today().year - dob.year
+        return super(Tenant, self).create(vals)
+
+    def write(self, vals):
+        if 'email' in vals and (not vals.get('email') or not vals.get('email').strip()):
+            raise ValidationError("Email cannot be empty.")
+        if vals.get('date_of_birth'):
+            dob = fields.Date.to_date(vals['date_of_birth'])
+            vals['age'] = fields.Date.today().year - dob.year
+        elif 'date_of_birth' in vals:
+            vals['age'] = 0
+        return super(Tenant, self).write(vals)
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        if self.property_type == 'villa':
+            default['property_type'] = False
+        else:
+            default['notes'] = 'not villa'
+            raise ValidationError("property type cannot be villa.")
+        return super(Tenant, self).copy(default)
+
+    
+    def get_tenant_name(self):
+        """Get tenant name"""
+        for record in self:
+            if not self.env.user.has_group('real_estate.group_tenant_manager'):
+                raise AccessError("Only Property Managers can mark properties as available.")
+            if record.active:
+                record.write({"notes": f"{record.name} is an active tenant."})
+            else:
+                record.write({"notes": record.name})

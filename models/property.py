@@ -1,4 +1,6 @@
 from odoo import models, fields, api
+from odoo.exceptions import AccessError
+
 
 class Property(models.Model):
     _name = 'real_estate.property'
@@ -6,12 +8,11 @@ class Property(models.Model):
 
 
     def mark_as_available(self):
-            """Mark property as available"""
-            for record in self:
-                record.write({'available': True , 
-                            #   'description': record.name 
-                              'description': f"'{record.name} is now available "
-                              })
+        """Mark property as available"""
+        if not self.env.user.has_group('real_estate.group_property_manager'):
+            raise AccessError("Only Property Managers can mark properties as available.")
+        for record in self:
+            record.write({'available': True})
     
     
     def mark_as_unavailable(self):
@@ -42,7 +43,7 @@ class Property(models.Model):
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     available = fields.Boolean(string='Available', default=True, index=True , readonly=True) 
     square_feet = fields.Float(string='Square Feet', required=True)
-    agent_id = fields.Many2one('res.users', string='Agent')
+    agent_id = fields.Many2one("res.users", string="Agent", default=lambda self: self.env.user)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
