@@ -33,6 +33,22 @@ class Tenant(models.Model):
             ('warehouse', 'Warehouse')
         ], string='Property Type', required=True, tracking=True)
 
+
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')
+    paid_amount = fields.Float(
+    string='Paid Amount',
+    compute='_compute_paid_amount',
+)
+
+    @api.depends('lease_ids.state', 'lease_ids.Total_Price')
+    def _compute_paid_amount(self):
+        for record in self:
+            paid_leases = record.lease_ids.filtered(
+                lambda l: l.state != 'active'
+            )
+            record.paid_amount = sum(paid_leases.mapped('Total_Price'))
+    
+
     @api.onchange('date_of_birth')
     def _onchange_date_of_birth(self):
         if self.date_of_birth:
@@ -78,3 +94,10 @@ class Tenant(models.Model):
                 record.write({"notes": f"{record.name} is an active tenant."})
             else:
                 record.write({"notes": record.name})
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+        for record in self:
+           record.notes = f"property type is {record.property_type }"
+
+

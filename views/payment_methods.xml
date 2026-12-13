@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_methods_tree" model="ir.ui.view">
+        <field name="name">payment.methods.tree</field>
+        <field name="model">payment.methods</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_payment_methods" model="ir.actions.act_window">
+        <field name="name">Payment Methods</field>
+        <field name="res_model">payment.methods</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

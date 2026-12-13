@@ -32,6 +32,9 @@ Long description of module's purpose
         'views/property_views.xml',
         'views/tenant_views.xml',
         'views/lease_views.xml',
+        'views/lease_payment.xml',
+        'views/payment_methods.xml',
+        'views/maintenance_request.xml',
         'views/menu.xml',
         
     ],

@@ -34,11 +34,14 @@ class Lease(models.Model):
     ], string='Status', default='draft', required=True)
 
 
-   
     start_date = fields.Date(string='Start Date', readonly=True)
     end_date = fields.Date(string='End Date', required=True)
+    duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
+    Total_Price = fields.Integer(string='total price ', compute='_compute_Total_Price', store=True)
+    is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
+
     notes = fields.Text(string='Notes')
     created_by = fields.Many2one(
         'res.users',
@@ -63,19 +66,44 @@ class Lease(models.Model):
 
             if user.has_group('real_estate.group_lease_manager'):
                 vals['deposit_paid'] = property_record.price * 0.2
-            elif user.has_group('real_estate.group_lease'):
+            elif user.has_group('real_estate.group_lease_user'):
                 vals['deposit_paid'] = property_record.price * 0.1
 
             vals['notes'] = f"{property_record.name} | {tenant_record.name}"
         return super().create(vals_list)
-        
-        # if vals.get("monthly_rent",0) <= 0 :
-        #     raise UserWarning("Monthly Rent must be Greater than Zero")
-        # vals['deposit_paid'] = vals['monthly_rent'] * 0.1
-
-        return super().create(vals_list)
 
     
+    @api.depends('start_date', 'end_date')
+    def _compute_duration(self):
+        """Calculate lease duration in months"""
+        for record in self:
+            if record.start_date and record.end_date:
+                duration = record.end_date - record.start_date
+                record.duration_months = int(duration.days / 30)
+            else:
+                record.duration_months = 0
+
+    @api.depends('duration_months', 'monthly_rent')
+    def _compute_Total_Price(self):
+            """Calculate lease total price in"""
+            for record in self:
+                if record.duration_months and record.monthly_rent:
+                    total = record.monthly_rent * record.duration_months
+                    record.Total_Price = round(total)
+                else:
+                    record.Total_Price = 0
+
+    @api.depends('start_date', 'end_date', 'state')
+    def _compute_is_active(self):
+        """Check if lease is currently active"""
+        today = fields.Date.today()
+        for record in self:
+            if record.state == 'active' and record.start_date and record.end_date:
+                record.is_active = record.start_date <= today <= record.end_date
+            else:
+                record.is_active = False
+          
+
     def mark_as_draft(self):
         """Mark Lease as Draft"""
         for record in self:
@@ -105,12 +133,10 @@ class Lease(models.Model):
         for record in self:
             record.write({'notes': record.tenant_id.name})
 
-    #################################################
-
     def unlink(self):
         for record in self:
             if record.state == 'active':
-             raise UserWarning("You cannot delete an active lease!")
+                raise UserError("You cannot delete an active lease!")
 
         return super().unlink()
 
@@ -122,3 +148,10 @@ class Lease(models.Model):
         })
 
         return super().copy(default)
+
+
+    # @api.onchange('monthly_rent')
+    # def _onchange_monthly_rent(self):
+    #     """Set deposit as one month rent."""
+    #     if self.monthly_rent and not self.deposit_paid:
+    #         self.deposit_paid = self.monthly_rent  
