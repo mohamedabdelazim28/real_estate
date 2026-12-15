@@ -13,6 +13,7 @@ class Property(models.Model):
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     available = fields.Boolean(string='Available', default=True, index=True , readonly=True) 
     square_feet = fields.Float(string='Square Feet', required=True)
+    image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
     agent_id = fields.Many2one("res.users", string="Agent", default=lambda self: self.env.user)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
@@ -26,7 +27,8 @@ class Property(models.Model):
         ('warehouse', 'Warehouse')
     ], string='Property Type', required=True) 
 
-    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')   
+    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')
+    lease_count = fields.Integer(string='Lease Count', compute='_compute_lease_count')
     total_revnue = fields.Float(
         string="Total Revenue",
         compute='_compute_revenue'
@@ -69,3 +71,20 @@ class Property(models.Model):
             'price': False,
         })
         return super().copy(default)        
+
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.lease_count = len(record.lease_ids)
+
+    def action_view_leases(self):
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        leases = self.lease_ids
+        if len(leases) == 1:
+            action['views'] = [(False, 'form')]
+            action['res_id'] = leases.id
+        else:
+            action['domain'] = [('id', 'in', leases.ids)]
+            action['context'] = {'default_property_id': self.id}
+        return action

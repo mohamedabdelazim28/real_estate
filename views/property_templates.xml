@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_search_results" name="Property Search Results">
+        <t t-call="website.layout">
+            <t t-set="head_title">Property Availability Search</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="mb-4">Property Availability Search</h1>
+                    <div class="row">
+                        <t t-foreach="results" t-as="res">
+                            <div class="col-md-4 mb-4">
+                                <div t-attf-class="card h-100 #{'border-success' if res['available'] else 'border-danger'}">
+                                    <div class="card-body">
+                                        <h5 class="card-title" t-field="res['property'].name"/>
+                                        <p class="card-text">
+                                            <strong>Type:</strong> <span t-field="res['property'].property_type"/><br/>
+                                            <strong>Price:</strong> <span t-field="res['property'].price" t-options="{'widget': 'monetary', 'display_currency': res['property'].env.company.currency_id}"/><br/>
+                                            <strong>Status:</strong>
+                                            <span t-if="res['available']" class="badge bg-success">Available for selected period</span>
+                                            <span t-else="" class="badge bg-danger">Occupied/Reserved</span>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer">
+                                        <small class="text-muted">Bedrooms: <t t-esc="res['property'].bedrooms"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="not results" class="alert alert-info">
+                        No properties found.
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Listing Page Template -->
+    <template id="property_listing_page" name="Property Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title">Available Properties</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="text-center mb-4">Available Properties</h1>
+                    
+                    <!-- Search Filters -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <form method="get" action="/properties" class="row g-3">
+                                
+                                <!-- Property Type -->
+                                <div class="col-md-3">
+                                    <label>Property Type</label>
+                                    <select name="property_type" class="form-select">
+                                        <option value="">All Types</option>
+                                        <t t-foreach="property_types" t-as="ptype">
+                                            <option t-att-value="ptype['id']" 
+                                                    t-att-selected="'selected' if search_filters.get('property_type') == str(ptype['id']) else None">
+                                                <t t-esc="ptype['name']"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                
+                                <!-- City filter removed (no city field) -->
+                                
+                                <!-- Price Range -->
+                                <div class="col-md-2">
+                                    <label>Min Price</label>
+                                    <input type="number" name="min_price" class="form-control" 
+                                           t-att-value="search_filters.get('min_price', '')"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label>Max Price</label>
+                                    <input type="number" name="max_price" class="form-control"
+                                           t-att-value="search_filters.get('max_price', '')"/>
+                                </div>
+                                
+                                <!-- Bedrooms -->
+                                <div class="col-md-2">
+                                    <label>Min Bedrooms</label>
+                                    <input type="number" name="bedrooms" class="form-control"
+                                           t-att-value="search_filters.get('bedrooms', '')"/>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Search</button>
+                                    <a href="/properties" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Property Grid -->
+                    <div class="row">
+                        <t t-if="not properties">
+                            <div class="col-12 text-center">
+                                <p class="text-muted">No properties found matching your criteria.</p>
+                            </div>
+                        </t>
+                        
+                        <t t-foreach="properties" t-as="property">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100 property-card">
+                                    <!-- Property Image -->
+                                    <t t-if="property.image_1920">
+                                        <img t-att-src="'data:image/png;base64,%s' % property.image_1920.decode('utf-8')"
+                                             class="card-img-top" alt="Property Image"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                             style="height: 200px;">
+                                            <span class="text-muted">No Image</span>
+                                        </div>
+                                    </t>
+                                    
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <t t-esc="property.name"/>
+                                        </h5>
+                                        <!-- City removed -->
+                                        <p class="card-text">
+                                            <strong>Type:</strong> <span t-field="property.property_type"/><br/>
+                                            <strong>Bedrooms:</strong> <t t-esc="property.bedrooms"/><br/>
+                                            <strong>Area:</strong> <t t-esc="property.square_feet"/> sqft
+                                        </p>
+                                        <h4 class="text-primary">
+                                            $<t t-esc="'{:,.0f}'.format(property.price)"/>
+                                        </h4>
+                                    </div>
+                                    <div class="card-footer">
+                                        <a t-attf-href="/property/#{property.id}" 
+                                           class="btn btn-primary w-100">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Detail Page Template -->
+    <template id="property_detail_page" name="Property Details">
+        <t t-call="website.layout">
+            <t t-set="head_title" t-value="property.name"/>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    
+                    <!-- Back Button -->
+                    <a href="/properties" class="btn btn-link mb-3">
+                        <i class="fa fa-arrow-left"/> Back to Listings
+                    </a>
+                    
+                    <div class="row">
+                        <!-- Left Column: Images & Details -->
+                        <div class="col-lg-8">
+                            <!-- Main Image -->
+                            <t t-if="property.image_1920">
+                                <img t-att-src="'data:image/png;base64,%s' % property.image_1920.decode('utf-8')"
+                                     class="img-fluid mb-4 rounded" alt="Property"/>
+                            </t>
+                            
+                            <!-- Property Info -->
+                            <h1><t t-esc="property.name"/></h1>
+                            <!-- Location fields omitted -->
+                            
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h4>Property Details</h4>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Type:</strong> <span t-field="property.property_type"/></p>
+                                            <p><strong>Bedrooms:</strong> <t t-esc="property.bedrooms"/></p>
+                                            <p><strong>Area:</strong> <t t-esc="property.square_feet"/> sqft</p>
+                                        </div>
+                                        <!-- <div class="col-md-6">
+                                            <p><strong>Available From:</strong> <span t-field="property.available_from"/></p>
+                                            <p><strong>Deposit:</strong> $<t t-esc="'{:,.0f}'.format(property.deposit_required)"/></p>
+                                        </div> -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Description -->
+                            <t t-if="property.description">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <h4>Description</h4>
+                                        <p t-field="property.description"/>
+                                    </div>
+                                </div>
+                            </t>
+                            
+                            <!-- Similar Properties -->
+                            <t t-if="similar_properties">
+                                <h4 class="mt-5 mb-3">Similar Properties</h4>
+                                <div class="row">
+                                    <t t-foreach="similar_properties" t-as="similar">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6><t t-esc="similar.name"/></h6>
+                                                    <p class="text-primary mb-2">
+                                                        $<t t-esc="'{:,.0f}'.format(similar.price)"/>
+                                                    </p>
+                                                    <a t-attf-href="/property/#{similar.id}" 
+                                                       class="btn btn-sm btn-outline-primary">View</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                        
+                        <!-- Right Column: Contact Form -->
+                        <div class="col-lg-4">
+                            <div class="card sticky-top" style="top: 20px;">
+                                <div class="card-body">
+                                    <h3 class="text-primary mb-3">
+                                        $<t t-esc="'{:,.0f}'.format(property.price)"/>
+                                    </h3>
+                                    
+                                    <h5 class="mb-3">Request a Viewing</h5>
+                                    <form id="viewingForm">
+                                        <input type="hidden" name="property_id" t-att-value="property.id"/>
+                                        
+                                        <div class="mb-3">
+                                            <input type="text" name="name" class="form-control" 
+                                                   placeholder="Your Name*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="email" name="email" class="form-control" 
+                                                   placeholder="Email*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="tel" name="phone" class="form-control" 
+                                                   placeholder="Phone*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="date" name="preferred_date" class="form-control"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea name="message" class="form-control" rows="3" 
+                                                      placeholder="Message"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Submit Request
+                                        </button>
+                                        <button type="button" id="submitByPythonBtn" class="btn btn-success w-100 mt-2">
+                                            Submit Request by Python
+                                        </button>
+                                    </form>
+                                    
+                                    <div id="formMessage" class="mt-3 d-none"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

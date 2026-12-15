@@ -18,11 +18,12 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'crm', 'mail'],
+    'depends': ['base', 'crm', 'mail' , 'website'],
 
     # always loaded
     'data': [
         'security/security.xml',
+        'data/website_menu_data.xml',
         'security/ir.model.access.csv',
         'data/data.xml',
         'views/views.xml',
@@ -31,9 +32,13 @@ Long description of module's purpose
         'views/crm_lead_views.xml',
         'views/property_views.xml',
         'views/tenant_views.xml',
+        'wizard/maintenance_wizard.xml',
+        'wizard/payment_wizard.xml',
         'views/lease_views.xml',
         'views/lease_payment.xml',
         'views/payment_methods.xml',
+        'views/property_templates.xml',
+        'views/tenant_templates.xml',
         'views/maintenance_request.xml',
         'views/menu.xml',
         

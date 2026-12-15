@@ -28,7 +28,7 @@
               name="Lease Payment"
               parent="menu_real_estate_root"
               action="action_lease_payment"
-              sequence="50"/>       
+              sequence="60"/>       
 
     <menuitem id="menu_payment_methods"
               name="Payment Methods"
@@ -42,5 +42,5 @@
             name="maintenance request"
             parent="menu_real_estate_root"
             action="action_maintenance_request"
-            sequence="60"/> 
+            sequence="50"/> 
 </odoo>

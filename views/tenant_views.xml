@@ -87,6 +87,12 @@
                         </page>
                     </notebook>
                 </sheet>
+            <div class="oe_button_box" name="button_box">
+                <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="lease_count == 0">
+                    <field name="lease_count" widget="statinfo" string="Leases"/>
+                </button>
+            </div>
+
                 <div class="oe_chatter">
                     <field name="message_follower_ids"/>
                     <field name="activity_ids"/>

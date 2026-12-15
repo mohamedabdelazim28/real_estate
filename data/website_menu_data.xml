@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add "Properties" and "Find a Property" links to the website navbar,
+         placed right after the Home menu item (sequence 10 is Home, so we use 15 and 20). -->
+
+    <!-- Properties Listing page -->
+    <record id="website_menu_properties" model="website.menu">
+        <field name="name">Properties</field>
+        <field name="url">/properties</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">15</field>
+    </record>
+
+      <!-- tenant Listing page -->
+    <record id="website_menu_tenant" model="website.menu">
+        <field name="name">tenant</field>
+        <field name="url">/tenant</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">15</field>
+    </record>
+
+    <!-- Property Search / Availability page -->
+    <record id="website_menu_property_search" model="website.menu">
+        <field name="name">Find a Property</field>
+        <field name="url">/properties/search</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">20</field>
+    </record>
+</odoo>

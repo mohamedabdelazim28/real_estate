@@ -34,7 +34,9 @@
                 <button name="mark_as_risk" string="Risk" type="object" invisible="state == 'at_risk'" groups="real_estate.group_property_manager" />
                 <button name="mark_as_expired" string="Expired" type="object" invisible="state == 'expired'"/>  
                 <button name="mark_as_cancelled" string="Cancelled" type="object" invisible="state == 'cancelled'"/> 
-                <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>               
+                <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>    
+                <button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/> 
+                <button name="action_register_payment" string="Register Payment" type="object" class="oe_highlight" invisible="state != 'active'"/>          
             </header>
                 <sheet>
                     <div class="oe_title">
@@ -62,6 +64,7 @@
                         </group>
                         <group>
                             <field name="Total_Price"/>
+                            <field name="Total_Payments"/>
                         </group>
                     </group>    
 
@@ -75,6 +78,16 @@
                         <page string="Notes">
 
                             <field name="notes"/>
+                        </page>
+                          <page string="Payments">
+                            <field name="payment_ids" noopen="True" readonly="True">
+                                <tree create="false" delete="false" >
+                                    <field name="name"/>
+                                    <field name="amount"/>
+                                    <field name="payment_date"/>
+                                    <field name="payment_methods_id"/>
+                                </tree>
+                            </field>                                
                         </page>
                     </notebook>
                 </sheet>

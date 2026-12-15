@@ -100,4 +100,22 @@ class Tenant(models.Model):
         for record in self:
            record.notes = f"property type is {record.property_type }"
 
+    lease_count = fields.Integer(string='Lease Count', compute='_compute_lease_count')
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+           record.lease_count = len(record.lease_ids)
+
+    def action_view_leases(self):  
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        leases = self.lease_ids
+        if len(leases) == 1:
+            action['views'] = [(False, 'form')]
+            action['res_id'] = leases.id
+        else:
+            action['domain'] = [('id', 'in', leases.ids)]
+        action['context'] = {'default_tenant_id': self.id}
+        return action
+
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="tenant_listing_page" name="Tenant Listing">
+        <t t-call="website.layout">
+            <t t-set="head_title">Tenants</t>
+            <div id="wrap">
+                <div class="container mt-5">
+                    <h1 class="mb-4">Tenants</h1>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Property Type</th>
+                                <th>Joined Date</th>
+                                <th>Age</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="tenants" t-as="tenant">
+                                <tr>
+                                    <td><t t-esc="tenant.name"/></td>
+                                    <td><t t-esc="type_labels.get(tenant.property_type, '')"/></td>
+                                    <td><t t-esc="tenant.date_joined"/></td>
+                                    <td><t t-esc="tenant.age"/></td>
+                                </tr>
+                            </t>
+                            <tr t-if="not tenants">
+                                <td colspan="4" class="text-center text-muted">No tenant found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

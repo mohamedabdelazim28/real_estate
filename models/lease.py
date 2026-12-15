@@ -40,7 +40,10 @@ class Lease(models.Model):
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
     Total_Price = fields.Integer(string='total price ', compute='_compute_Total_Price', store=True)
+    Total_Payments = fields.Integer(string='total payments ', compute='_compute_Total_Payments', store=True)
     is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
+    payment_ids = fields.One2many('lease.payment', 'lease_id', string='Payments')
+    
 
     notes = fields.Text(string='Notes')
     created_by = fields.Many2one(
@@ -82,6 +85,12 @@ class Lease(models.Model):
                 record.duration_months = int(duration.days / 30)
             else:
                 record.duration_months = 0
+
+
+    @api.depends('payment_ids', 'payment_ids.amount')
+    def _compute_Total_Payments(self):
+        for record in self:
+            record.Total_Payments = sum(record.payment_ids.mapped('amount'))
 
     @api.depends('duration_months', 'monthly_rent')
     def _compute_Total_Price(self):
@@ -150,8 +159,8 @@ class Lease(models.Model):
         return super().copy(default)
 
 
-    # @api.onchange('monthly_rent')
-    # def _onchange_monthly_rent(self):
-    #     """Set deposit as one month rent."""
-    #     if self.monthly_rent and not self.deposit_paid:
-    #         self.deposit_paid = self.monthly_rent  
+    def action_register_payment(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_payment_wizard')
+        action['context'] = {'default_lease_id': self.id}
+        return action
