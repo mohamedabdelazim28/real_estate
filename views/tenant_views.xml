@@ -43,6 +43,7 @@
                     <group string="Tenant Details">
                         <group>
                             <field name="email"/>
+                            <field name="user_id"/>
                         </group>
                          <group>
                             <field name="phone"/>

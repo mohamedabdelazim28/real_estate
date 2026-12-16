@@ -19,6 +19,7 @@ class Tenant(models.Model):
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
     date_of_birth = fields.Date(string='Date of Birth', tracking=True)
     age = fields.Integer(string='Age', readonly=True)
+    user_id = fields.Many2one('res.users', string='Related User', index=True)
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True, tracking=True)
     property_type = fields.Selection([

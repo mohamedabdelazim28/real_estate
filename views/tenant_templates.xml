@@ -6,29 +6,35 @@
             <div id="wrap">
                 <div class="container mt-5">
                     <h1 class="mb-4">Tenants</h1>
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Property Type</th>
-                                <th>Joined Date</th>
-                                <th>Age</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-foreach="tenants" t-as="tenant">
-                                <tr>
-                                    <td><t t-esc="tenant.name"/></td>
-                                    <td><t t-esc="type_labels.get(tenant.property_type, '')"/></td>
-                                    <td><t t-esc="tenant.date_joined"/></td>
-                                    <td><t t-esc="tenant.age"/></td>
-                                </tr>
-                            </t>
-                            <tr t-if="not tenants">
-                                <td colspan="4" class="text-center text-muted">No tenant found.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+                    <div class="row">
+                        <t t-foreach="tenants" t-as="tenant">
+                            <div class="col-lg-4 col-md-6 mb-4">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <t t-esc="tenant.name"/>
+                                        </h5>
+                                        <p class="card-text">
+                                            <strong>Property Type:</strong>
+                                            <t t-esc="type_labels.get(tenant.property_type, '')"/><br/>
+                                            <strong>Age:</strong>
+                                            <t t-esc="tenant.age"/>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer text-muted">
+                                        <small>
+                                            Joined: <t t-esc="tenant.date_joined"/>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div t-if="not tenants" class="alert alert-info text-center">
+                        No tenant found.
+                    </div>
                 </div>
             </div>
         </t>
