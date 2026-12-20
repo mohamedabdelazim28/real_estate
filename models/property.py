@@ -88,3 +88,8 @@ class Property(models.Model):
             action['domain'] = [('id', 'in', leases.ids)]
             action['context'] = {'default_property_id': self.id}
         return action
+
+    def _cron_auto_change_price(self):
+        properties = self.search([])
+        for property in properties:
+            property.write({'price': property.price*1.1})

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="email_template_maintenance_requests" model="mail.template">
+        <field name="name">Maintenance: Tomorrow Requests Summary</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Maintenance Requests Reminder for Tomorrow ({{ ctx.get('tomorrow') }})</field>
+        <field name="email_from">{{ (user.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.email or object.partner_id.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                <p>Dear <t t-out="object.name"/>,</p>
+                <p>
+                    Your maintenance requests for tomorrow (<strong><t t-out="ctx.get('tomorrow')"/></strong>):
+                </p>
+                <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr style="background-color: #f2f2f2;">
+                            <th align="left">Tenant Name</th>
+                            <th align="left">Date</th>
+                            <th align="left">Tenant Phone</th>
+                            <th align="left">Issue Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="ctx.get('requests', [])" t-as="req">
+                            <td><t t-out="req.tenant_id.name or 'N/A'"/></td>
+                            <td><t t-out="req.scheduled_date or ctx.get('tomorrow')"/></td>
+                            <td><t t-out="req.tenant_phone or req.tenant_id.phone or req.tenant_id.mobile or 'N/A'"/></td>
+                            <td><t t-out="ctx.get('issue_labels', {}).get(req.issue_type, req.issue_type or 'N/A')"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+</odoo>

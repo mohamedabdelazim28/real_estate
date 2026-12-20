@@ -25,6 +25,7 @@ class MaintenanceRequestWizard(models.TransientModel):
     
     preferred_date = fields.Date()
     tenant_phone = fields.Char()
+    assigned_to = fields.Many2one('res.users', string='Assigned To')
     
     def action_submit_request(self):
         self.ensure_one()
@@ -37,6 +38,7 @@ class MaintenanceRequestWizard(models.TransientModel):
             'urgency': self.urgency,
             'preferred_date': self.preferred_date,
             'tenant_phone': self.tenant_phone,
+            'assigned_to': self.assigned_to.id,
             'state': 'submitted',
         })
 

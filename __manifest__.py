@@ -18,12 +18,14 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'crm', 'mail' , 'website' , 'portal'],
+    'depends': ['base', 'crm', 'mail' , 'website' , 'portal' , 'base_automation'],
 
     # always loaded
     'data': [
         'security/security.xml',
         'data/website_menu_data.xml',
+        'data/mail_template_data.xml',
+        'data/lease_automation.xml',
         'security/ir.model.access.csv',
         'data/data.xml',
         'views/views.xml',
@@ -39,7 +41,9 @@ Long description of module's purpose
         'views/payment_methods.xml',
         'views/property_templates.xml',
         'views/tenant_templates.xml',
+        'views/payment_portal.xml',
         'views/maintenance_request.xml',
+        'views/maintenance_portal.xml',
         'views/portal_templates.xml',
         'views/menu.xml',
         

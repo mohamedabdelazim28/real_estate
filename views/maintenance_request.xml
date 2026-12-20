@@ -12,6 +12,7 @@
                 <field name="tenant_id"/>
                 <field name="issue_type"/>
                 <field name="urgency"/>
+                <field name="assigned_to"/>
                 <field name="state"/>
                 <field name="actual_cost"/>
                 <field name="total_cost"/>
@@ -64,6 +65,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -72,5 +78,30 @@
         <field name="name">Maintenance Requests</field>
         <field name="res_model">maintenance.request</field>
         <field name="view_mode">tree,form</field>
+    </record>
+        <record id="ir_cron_auto_complete_task" model="ir.cron">
+        <field name="name">Real Estate: Auto Complete the task</field>
+        <field name="model_id" ref="model_maintenance_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_complete_task()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_send_maintenance_requests_email" model="ir.cron">
+        <field name="name">Maintenance: Send Tomorrow Requests Email</field>
+        <field name="model_id" ref="model_maintenance_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_maintenance_requests_email()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 08:00:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
     </record>
 </odoo>

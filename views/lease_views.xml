@@ -73,12 +73,17 @@
                             <field name="created_by"/>
                             <field name="is_active"/>
                         </group>
+                          <group>
+                            <field name="next_payment_date"/>
+                            <field name="last_reminder_sent"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Notes">
 
                             <field name="notes"/>
                         </page>
+
                           <page string="Payments">
                             <field name="payment_ids" noopen="True" readonly="True">
                                 <tree create="false" delete="false" >
@@ -178,5 +183,17 @@
                 Create your first lease
             </p>
         </field>
+    </record>
+     <record id="ir_cron_auto_expire_leases" model="ir.cron">
+        <field name="name">Real Estate: Auto Expire Leases</field>
+        <field name="model_id" ref="model_real_estate_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_expire_leases()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
     </record>
 </odoo>

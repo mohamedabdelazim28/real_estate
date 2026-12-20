@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_maintenance_requests" name="Maintenance Portal - My Maintenance Request">
+        <t t-call="portal.portal_layout">
+            <div class="container mt16 o_portal_portlets">
+                <div class="row">
+                    <div class="col-12">
+                        <nav class="breadcrumb" aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/my/home">My Account</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">My Maintenance Request</li>
+                            </ol>
+                        </nav>
+                        <h1 class="mb16">My Maintenance Request</h1>
+                        <p>
+                            Hello <strong><t t-esc="request.env.user.name"/></strong>. Below are the maintenance requests assigned to you.
+                        </p>
+                    </div>
+                </div>
+
+                <t t-if="maintenance_requests">
+                    <div class="row">
+                        <t t-foreach="maintenance_requests" t-as="req">
+                            <div class="col-md-6 mb16">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-2">
+                                            <t t-esc="req.name or 'Maintenance Request'"/>
+                                        </h5>
+                                        <p class="mb-1">
+                                            <strong>Property:</strong>
+                                            <t t-esc="req.property_id.name or 'N/A'"/>
+                                        </p>
+                                        <p class="mb-1">
+                                            <strong>Urgency:</strong>
+                                            <t t-esc="urgency_labels.get(req.urgency, req.urgency or 'N/A')"/>
+                                        </p>
+                                        <p class="mb-1">
+                                            <strong>Tenant Name:</strong>
+                                            <t t-esc="req.tenant_id.name or 'N/A'"/>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+
+                <t t-if="not maintenance_requests">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info" role="alert">
+                                No maintenance requests are assigned to your user account.
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_maintenance_menu" name="Portal My Home: My Maintenance Request"
+              inherit_id="portal.portal_my_home" priority="32">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_service_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_service_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">My Maintenance Request</t>
+                <t t-set="text">View maintenance requests assigned to you.</t>
+                <t t-set="url" t-value="'/my/maintenance'"/>
+                <t t-set="config_card" t-value="True"/>
+                <t t-set="placeholder_count" t-value="'maintenance_count'"/>
+            </t>
+        </div>
+    </template>
+</odoo>

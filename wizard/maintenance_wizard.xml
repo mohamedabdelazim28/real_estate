@@ -13,6 +13,7 @@
                     <group>
                         <field name="issue_type"/>
                         <field name="urgency"/>
+                        <field name="assigned_to"/>
                     </group>
                 </group>
                 <group>

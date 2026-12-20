@@ -14,4 +14,14 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
     </record>
+
+    <data noupdate="1">
+        <record id="user_maintenance_portal" model="res.users">
+            <field name="name">Maintenance User</field>
+            <field name="login">maintenance_user</field>
+            <field name="email">maintenance_user@example.com</field>
+            <field name="password">1234</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_portal')])]"/>
+        </record>
+    </data>
 </odoo>

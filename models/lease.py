@@ -43,6 +43,8 @@ class Lease(models.Model):
     Total_Payments = fields.Integer(string='total payments ', compute='_compute_Total_Payments', store=True)
     is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
     payment_ids = fields.One2many('lease.payment', 'lease_id', string='Payments')
+    next_payment_date = fields.Date(string='Next Payment Date')
+    last_reminder_sent = fields.Date(string='Last Reminder Sent', readonly=True)
     
 
     notes = fields.Text(string='Notes')
@@ -164,3 +166,30 @@ class Lease(models.Model):
         action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_payment_wizard')
         action['context'] = {'default_lease_id': self.id}
         return action
+
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_payment_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_sent = fields.Date.today()
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})
+  
